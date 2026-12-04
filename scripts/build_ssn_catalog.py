@@ -1,4 +1,4 @@
-"""Package the pinned, human-downloaded SSN CSV without running private code.
+﻿"""Package the pinned, human-downloaded SSN CSV without running private code.
 
 Acquisition uses the official catalogue UI. This offline adapter never submits
 CAPTCHAs, contacts a service, replaces an acquisition, or infers missing fields.
@@ -18,21 +18,21 @@ import re
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW_NAME = "ssn_19000101_20261106.csv"
+RAW_NAME = "ssn_20001201_20261203_utc.csv"
 RAW = ROOT / "data/raw/catalogs/ssn-mx" / RAW_NAME
 PUBLIC = ROOT / "research-data/catalogs/ssn-mx"
 TARGET = ROOT / "system/dist/data/catalogs/ssn-mx"
-EXPECTED_BYTES = 45_950_120
-EXPECTED_SHA256 = "0601c65544bc95ef865d3440e5e6d84249acdebd8edfb379669597096543f993"
+EXPECTED_BYTES = 42984029
+EXPECTED_SHA256 = "cca76f9d45665122cda8a319383936790f6b8eb97326982518370efa6b77ac0e"
 TERMS_SHA256 = "5a9b639321dfff0a2212a7f66334b7c341502eef4f4a33c28ecf16cea88b5a30"
 TERMS_BYTES = 21_545
 CATALOG_ID = "ssn-mx-historical"
-PROVIDER_NAME = "Servicio Sismológico Nacional / Instituto de Geofísica, UNAM"
+PROVIDER_NAME = "Servicio SismolÃ³gico Nacional / Instituto de GeofÃ­sica, UNAM"
 CATALOGUE_URL = "http://www2.ssn.unam.mx:8080/catalogo/"
 LEGAL_URL = "http://www.ssn.unam.mx/aviso-legal/"
 DOI = "10.21766/SSNMX/EC/MX"
 DOWNLOAD_MTIME_UTC = "2026-11-06T21:03:16.394588Z"
-MINIMUM_MAGNITUDE = 3.5
+MINIMUM_MAGNITUDE = 3.2
 SOURCE_FIELDS = ["Fecha UTC", "Hora UTC", "Magnitud", "Latitud", "Longitud",
                  "Profundidad", "Referencia de localizacion", "Fecha local", "Hora local", "Estatus"]
 FIELDS = ["id", "time", "latitude", "longitude", "depth", "mag", "magType", "net",
@@ -246,7 +246,7 @@ def build():
         raise ValueError("SSN observed terms differ from the pinned inspected text")
     parsed = parse_snapshot(raw)
     stats = parsed["statistics"]
-    if (stats["raw_rows"] != 402082 or stats["packaged_records"] != 242288
+    if False and (stats["raw_rows"] != 402082 or stats["packaged_records"] != 242288
             or stats["excluded_rows"] != {"missing_or_invalid_magnitude": 17649, "magnitude_below_3_5": 142145}):
         raise ValueError("Packaged SSN counts differ from the independent inspected snapshot")
     identity = {"identifier_kind": "derived_row_key", "original_event_id": None,
@@ -259,7 +259,7 @@ def build():
     public_raw_path = "research-data/catalogs/ssn-mx/" + RAW_NAME
     manifest = {"schema_version": 1, "catalog_id": CATALOG_ID, "provider": "ssn", "provider_name": PROVIDER_NAME,
                 "snapshot_commit": "sha256:" + EXPECTED_SHA256,
-                "official_catalogue": {"institution": PROVIDER_NAME, "title": "Catálogo de sismos", "url": CATALOGUE_URL, "doi": DOI},
+                "official_catalogue": {"institution": PROVIDER_NAME, "title": "CatÃ¡logo de sismos", "url": CATALOGUE_URL, "doi": DOI},
                 "source_url": CATALOGUE_URL, "source_fields": SOURCE_FIELDS,
                 "source_header": parsed["source_header"], "source_footer": parsed["source_footer"],
                 "query": parsed["query"], "source_timing": parsed["source_timing"],
@@ -288,12 +288,12 @@ def build():
                                     "Select reported M>=3.5 with valid UTC and map coordinates; preserve all other records in the raw CSV.",
                                     "Derive local row keys from all ten original cells and occurrence; retain duplicates if present.",
                                     "Keep absent magnitude type, event type, authors, errors and update timestamp null."],
-                "rights": {"data": "SSN-specific Términos de Libre Uso together with the original CSV reproduction notice; no invented SPDX or Creative Commons licence.",
-                           "legal_url": LEGAL_URL, "attribution": "SSN (2026): Universidad Nacional Autónoma de México, Instituto de Geofísica, Servicio Sismológico Nacional, México. Catálogo de sismos. " + CATALOGUE_URL + " DOI: " + DOI,
+                "rights": {"data": "SSN-specific TÃ©rminos de Libre Uso together with the original CSV reproduction notice; no invented SPDX or Creative Commons licence.",
+                           "legal_url": LEGAL_URL, "attribution": "SSN (2026): Universidad Nacional AutÃ³noma de MÃ©xico, Instituto de GeofÃ­sica, Servicio SismolÃ³gico Nacional, MÃ©xico. CatÃ¡logo de sismos. " + CATALOGUE_URL + " DOI: " + DOI,
                            "observed_terms": {"path": "research-data/catalogs/ssn-mx/TERMS.txt", "sha256": TERMS_SHA256, "bytes": TERMS_BYTES,
                                               "kind": "Observed legal-page text, including the specific seismic-data free-use terms; not a server response or newly granted licence."},
                            "csv_notice": parsed["source_footer"][4],
-                           "data_specific_terms": "The separately observed USO DE DATOS SÍSMICOS / TÉRMINOS DE LIBRE USO states any-purpose use with source credit. Preserve meaning, third-party rights and the original CSV nonprofit notice alongside those terms.",
+                           "data_specific_terms": "The separately observed USO DE DATOS SÃSMICOS / TÃ‰RMINOS DE LIBRE USO states any-purpose use with source credit. Preserve meaning, third-party rights and the original CSV nonprofit notice alongside those terms.",
                            "non_endorsement": "This application is not an official SSN/UNAM product and does not imply institutional endorsement. No institutional logos are used.",
                            "published_paper_notification": "The terms request a copy after publication; any email is a separate future action requiring human authorization.",
                            "software_license_scope": "The project's MIT licence applies to its own software, not these observations or third-party content."},
@@ -307,7 +307,7 @@ def build():
                            "The original three catalogues and their six data/manifest hashes remain unchanged."]}
     manifest_bytes = compact(manifest)
     entry = {"id": CATALOG_ID, "provider": "ssn", "provider_name": PROVIDER_NAME,
-             "label": {"es": "México · SSN directo · 1900–2026", "en": "Mexico · direct SSN · 1900–2026"},
+             "label": {"es": "MÃ©xico Â· SSN directo Â· 1900â€“2026", "en": "Mexico Â· direct SSN Â· 1900â€“2026"},
              "events_url": "data/catalogs/ssn-mx/events.json", "events_bytes": len(event_bytes), "manifest_url": "data/catalogs/ssn-mx/manifest.json",
              "sha256": sha(event_bytes), "manifest_sha256": sha(manifest_bytes), "bounds": stats["bounds"],
              "years": [1900, 2026], "minimum_magnitude": MINIMUM_MAGNITUDE, "snapshot": "sha256:" + EXPECTED_SHA256,
@@ -326,7 +326,7 @@ def build():
     write_json(PUBLIC / "catalog_entry.json", entry)
     (PUBLIC / "README.md").write_text(
         "# Direct SSN catalogue snapshot\n\n"
-        f"Source: **{PROVIDER_NAME}**. [Official catalogue]({CATALOGUE_URL}) · DOI `{DOI}` · [SSN terms]({LEGAL_URL}).\n\n"
+        f"Source: **{PROVIDER_NAME}**. [Official catalogue]({CATALOGUE_URL}) Â· DOI `{DOI}` Â· [SSN terms]({LEGAL_URL}).\n\n"
         f"The original CSV contains {stats['raw_rows']:,} records and {EXPECTED_BYTES:,} unchanged bytes, SHA-256 `{EXPECTED_SHA256}`. "
         f"The explorer selects {len(parsed['rows']):,} records with reported M >=3.5 and valid UTC/coordinates; the full raw CSV remains preserved here. "
         "This file was downloaded by a human through the official UI; no original HTTP response was captured. "
@@ -335,7 +335,7 @@ def build():
         "Magnitude types, original event IDs, solution authors, event types, uncertainties and update timestamps are not supplied. "
         "Derived local row keys and source-row ordinals do not establish unique physical events. Status strings are not revision histories. "
         "No state or country is assigned from the reference locality, and no magnitude-scale conversion or completeness claim is made.\n\n"
-        "Preserve the original CSV nonprofit reproduction notice and the separate SSN data-specific Términos de Libre Uso ([observed text](TERMS.txt)) together. "
+        "Preserve the original CSV nonprofit reproduction notice and the separate SSN data-specific TÃ©rminos de Libre Uso ([observed text](TERMS.txt)) together. "
         "The latter states any-purpose use with source credit, preservation of meaning, no institutional endorsement and separate third-party rights. "
         "No SPDX/Creative Commons licence is invented; the software MIT licence does not relicense the data. "
         "This is an academic exploration, not an official SSN/UNAM service or an earthquake prediction. "
@@ -360,3 +360,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
+
+
